@@ -94,6 +94,48 @@
           </div>
         </section>
 
+        <section v-if="!story.locked" class="inspiration-section card">
+          <h2 class="section-title">💡 写作灵感</h2>
+          <p class="inspiration-desc">卡住了？抽一张灵感卡，让思路流动起来</p>
+          <div class="inspiration-cards">
+            <div class="inspiration-card scene-card">
+              <div class="card-header">
+                <span class="card-icon">🏞️</span>
+                <span class="card-label">场景</span>
+              </div>
+              <p class="card-content">{{ currentInspirations.scene }}</p>
+              <button class="card-refresh" @click="refreshInspiration('scene')">
+                🔄 换一个
+              </button>
+            </div>
+            <div class="inspiration-card conflict-card">
+              <div class="card-header">
+                <span class="card-icon">⚔️</span>
+                <span class="card-label">冲突</span>
+              </div>
+              <p class="card-content">{{ currentInspirations.conflict }}</p>
+              <button class="card-refresh" @click="refreshInspiration('conflict')">
+                🔄 换一个
+              </button>
+            </div>
+            <div class="inspiration-card twist-card">
+              <div class="card-header">
+                <span class="card-icon">🎭</span>
+                <span class="card-label">转折</span>
+              </div>
+              <p class="card-content">{{ currentInspirations.twist }}</p>
+              <button class="card-refresh" @click="refreshInspiration('twist')">
+                🔄 换一个
+              </button>
+            </div>
+          </div>
+          <div class="inspiration-action">
+            <button class="btn-secondary" @click="refreshAllInspirations">
+              🎲 全部重抽
+            </button>
+          </div>
+        </section>
+
         <section v-if="!story.locked" class="write-section card">
           <h2 class="section-title">✏️ 参与续写</h2>
           <div class="form-group">
@@ -170,6 +212,100 @@ const submitting = ref(false)
 const submitError = ref('')
 const form = ref({ author: '', content: '' })
 const chatListRef = ref(null)
+
+const inspirationPool = {
+  scene: [
+    '夜幕下的古老钟楼，钟声突然停在了第12下',
+    '雾气弥漫的森林深处，一座发光的小木屋若隐若现',
+    '暴雨将至的港口，一艘无人的帆船缓缓靠岸',
+    '废弃的图书馆里，一本书自己翻开到了某一页',
+    '深夜的地铁末班车上，出现了一个不存在的站点',
+    '阳光明媚的午后，整条街的人突然同时停下了脚步',
+    '雪山之巅的山洞里，回荡着不属于这个世界的歌声',
+    '繁华都市的屋顶上，一个人正在独自放风筝',
+    '老式照相馆的橱窗里，照片里的人眨了一下眼睛',
+    '暴风雨中的灯塔，光束里似乎有人影在舞动',
+    '秋天的枫叶林中，铺满落叶的小径上出现了一串脚印',
+    '深夜的便利店，进来的顾客都带着同样的微笑',
+    '沙漠中央的绿洲，水面倒映着另一个天空',
+    '阁楼的旧箱子里，找到了一封写给未来的信',
+    '雨夜的电话亭里，一部没接线的电话突然响了',
+    '樱花飘落的校园，一个陌生的学生叫出了你的名字',
+    '海底古城的废墟中，一颗珍珠还在微微发光',
+    '山顶的观星台上，望远镜里看到了不该存在的东西',
+    '老房子的地下室，有一扇从未被打开过的门',
+    '春运的火车上，对面的乘客似乎知道你的一切'
+  ],
+  conflict: [
+    '主角必须在两个挚爱之人中选择一个拯救',
+    '一直信任的导师，竟是潜伏多年的敌人',
+    '为了守护秘密，主角不得不伤害最好的朋友',
+    '胜利就在眼前，但代价是失去所有记忆',
+    '主角发现自己才是这场灾难的真正起因',
+    '救人的唯一方法，是牺牲一个无辜的人',
+    '真相大白之日，便是世界毁灭之时',
+    '主角必须伪装成自己最痛恨的那种人',
+    '苦苦追寻的答案，会让所有人都陷入绝望',
+    '守护正义的代价，是永远不能再与亲人相见',
+    '主角的超能力正在慢慢吞噬自己的生命',
+    '最好的朋友站在了对立面，必须做出抉择',
+    '为了未来，必须毁掉过去的一切',
+    '主角发现自己一直活在别人设计的剧本里',
+    '拯救世界的唯一方法，是让世界先毁灭一次',
+    '信任的人偷走了最重要的东西，还留下了假线索',
+    '主角必须在规定时间内找到解药，但线索都指向自己',
+    '每使用一次力量，就会有一个陌生人因此死去',
+    '真相就藏在记忆深处，但找回记忆就会失去现在的一切',
+    '为了保护重要的人，必须让他/她恨自己'
+  ],
+  twist: [
+    '看似柔弱的女孩，其实是最强的存在',
+    '一直寻找的宝藏，其实就在主角自己身上',
+    '敌人的真正目的，是为了保护主角',
+    '所谓的预言，其实是有人故意编造的',
+    '时光倒流后，主角发现一切都是自己造成的',
+    '最不起眼的配角，才是整个故事的幕后推手',
+    '主角以为自己在逃亡，其实是在被引导',
+    '那封神秘的信，是未来的自己寄来的',
+    '一直相伴的宠物，其实是被诅咒的人类',
+    '所有的巧合，都是精心策划的必然',
+    '传说中的恶魔，其实在守护着什么东西',
+    '主角以为赢了，其实正中对方下怀',
+    '消失的人，其实一直都在身边只是看不见',
+    '古老的诅咒，本质上是一种保护机制',
+    '反派的动机，比主角的行为还要正义',
+    '那场事故不是意外，是未来的自己阻止了更糟的事',
+    '一直戴在身上的信物，是打开另一个世界的钥匙',
+    '梦境里发生的事，其实是另一个维度的真实',
+    '主角以为自己是人类，其实并不是',
+    '故事的结局，才是一切的开始'
+  ]
+}
+
+const currentInspirations = ref({
+  scene: '',
+  conflict: '',
+  twist: ''
+})
+
+function getRandomItem(arr) {
+  return arr[Math.floor(Math.random() * arr.length)]
+}
+
+function refreshInspiration(type) {
+  const pool = inspirationPool[type]
+  let newItem = getRandomItem(pool)
+  while (newItem === currentInspirations.value[type] && pool.length > 1) {
+    newItem = getRandomItem(pool)
+  }
+  currentInspirations.value[type] = newItem
+}
+
+function refreshAllInspirations() {
+  refreshInspiration('scene')
+  refreshInspiration('conflict')
+  refreshInspiration('twist')
+}
 
 const progressPct = computed(() => {
   if (!story.value) return 0
@@ -249,7 +385,10 @@ function scrollToTop() {
 }
 
 watch(() => route.params.id, loadStory)
-onMounted(loadStory)
+onMounted(() => {
+  loadStory()
+  refreshAllInspirations()
+})
 </script>
 
 <style scoped>
@@ -521,9 +660,109 @@ onMounted(loadStory)
   color: var(--primary);
 }
 
+.inspiration-section {
+  margin-bottom: 20px;
+}
+
+.inspiration-desc {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.inspiration-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.inspiration-card {
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 180px;
+  border: 1px solid var(--border);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inspiration-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.card-icon {
+  font-size: 22px;
+}
+
+.card-label {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.card-content {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.card-refresh {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  align-self: flex-start;
+  transition: all 0.2s ease;
+}
+
+.card-refresh:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: rgba(99, 102, 241, 0.05);
+}
+
+.scene-card {
+  background: linear-gradient(135deg, #ecfeff 0%, #f0f9ff 100%);
+  border-color: #a5f3fc;
+}
+
+.conflict-card {
+  background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 100%);
+  border-color: #fecaca;
+}
+
+.twist-card {
+  background: linear-gradient(135deg, #faf5ff 0%, #fdf4ff 100%);
+  border-color: #e9d5ff;
+}
+
+.inspiration-action {
+  text-align: center;
+}
+
 @media (max-width: 640px) {
   .story-stats {
     grid-template-columns: 1fr;
+  }
+  .inspiration-cards {
+    grid-template-columns: 1fr;
+  }
+  .inspiration-card {
+    min-height: auto;
   }
   .bubble-row {
     gap: 8px;
